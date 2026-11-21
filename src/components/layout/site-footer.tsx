@@ -10,6 +10,7 @@ import { siteConfig } from "@/config/site";
 const LINK_COLUMNS = {
   platform: [
     { label: "Features", href: "/features" },
+    { label: "Pricing", href: "/pricing" },
     { label: "Themes", href: "/themes" },
     { label: "Integrations", href: "/integrations" },
     { label: "Security", href: "/security" },

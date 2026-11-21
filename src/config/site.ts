@@ -15,3 +15,8 @@ export const siteConfig = {
   /** Government trade registration number, shown in the footer and on the About page. */
   tradeRegistration: "TRAD/NCC/0005482/2025",
 } as const;
+
+/** Sign-up link that preselects a plan on the admin sign-up page (`?plan=`). */
+export function adminSignUpUrlFor(plan: "freeTrial" | "starter" | "growth" | "scale") {
+  return `${siteConfig.adminSignUpUrl}?plan=${plan}`;
+}

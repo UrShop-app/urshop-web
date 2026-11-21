@@ -8,6 +8,7 @@ import { legalDocumentList } from "@/config/legal";
 export const staticRoutes: ReadonlyArray<`/${string}`> = [
   "/",
   "/features",
+  "/pricing",
   "/themes",
   "/integrations",
   "/security",
