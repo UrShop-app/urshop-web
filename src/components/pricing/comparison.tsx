@@ -55,8 +55,8 @@ export function PricingComparison() {
               <tbody key={group.title}>
                 <tr>
                   <th
-                    colSpan={5}
-                    scope="colgroup"
+                    colSpan={plans.length + 1}
+                    scope="rowgroup"
                     className="bg-white/40 px-4 py-2 text-left text-xs font-bold tracking-[0.14em] text-slate-500 uppercase"
                   >
                     {group.title}
