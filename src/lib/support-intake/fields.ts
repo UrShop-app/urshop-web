@@ -164,4 +164,7 @@ export type IntakeResponse =
 
 /** Anti-spam fields the form sends and the Route Handler consumes; never forwarded. */
 export const HONEYPOT_FIELD = "website";
-export const STARTED_AT_FIELD = "startedAt";
+/** Milliseconds the visitor spent on the form, from the browser's monotonic clock. */
+export const FILL_MS_FIELD = "fillMs";
+/** Wall-clock start sent by pages loaded before FILL_MS_FIELD existed. */
+export const LEGACY_STARTED_AT_FIELD = "startedAt";

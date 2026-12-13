@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 
 import icon from "@/assets/icon.png";
 import bkash from "@/assets/partners/bkash.png";
-import nagad from "@/assets/partners/nagad.png";
 import pathao from "@/assets/partners/pathao.png";
 import redx from "@/assets/partners/redx.png";
 import steadfast from "@/assets/partners/steadfast.png";
@@ -20,36 +19,29 @@ type Lane = {
 
 const LOGO_SIZES = "128px";
 
-/** Visa and Mastercard marks drawn like the footer's payment badges (no logo files). */
-function CardMarks() {
+/** Cash on delivery has no brand logo; drawn as an icon and label. */
+function CodMark() {
   return (
-    <span className="flex items-center gap-2.5" aria-hidden="true">
-      <span className="text-xl font-extrabold tracking-tight text-[#1A1F71] italic">VISA</span>
-      <span className="flex -space-x-2">
-        <span className="size-6 rounded-full bg-[#EB001B]" />
-        <span className="size-6 rounded-full bg-[#F79E1B] opacity-90" />
-      </span>
+    <span className="flex items-center gap-2 text-slate-700" aria-hidden="true">
+      <Icon name="payments" className="text-brand" />
+      <span className="text-base font-bold">Cash on delivery</span>
     </span>
   );
 }
 
 // Money comes in on the left, orders go out on the right; UrShop sits in between.
+// Only methods that exist: bKash (merchant's own account) is the sole online one (see faq.ts).
 const payments: Lane = {
   icon: "account_balance_wallet",
   eyebrow: "Payments",
-  title: "Collect bKash, Nagad & cards",
-  description:
-    "Payments land in your merchant ledger and settle to your bank or MFS wallet automatically.",
+  title: "Collect bKash & cash",
+  description: "bKash pays into your own merchant account. COD works from day one.",
   partners: [
     {
       name: "bKash",
       mark: <Image src={bkash} alt="bKash" sizes={LOGO_SIZES} className="h-9 w-auto" />,
     },
-    {
-      name: "Nagad",
-      mark: <Image src={nagad} alt="Nagad" sizes={LOGO_SIZES} className="h-8 w-auto" />,
-    },
-    { name: "Visa and Mastercard", mark: <CardMarks /> },
+    { name: "Cash on delivery", mark: <CodMark /> },
   ],
 };
 

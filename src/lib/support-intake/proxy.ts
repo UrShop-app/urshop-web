@@ -2,11 +2,12 @@ import { isIP } from "node:net";
 
 import { siteConfig } from "../../config/site";
 import {
+  FILL_MS_FIELD,
   HONEYPOT_FIELD,
   INTAKE_FIELDS,
+  LEGACY_STARTED_AT_FIELD,
   pickAllowedFields,
   REFERENCE_PATTERN,
-  STARTED_AT_FIELD,
   type IntakeErrors,
   type IntakeField,
   type IntakeKind,
@@ -22,7 +23,7 @@ import {
  *   - drops obvious bots (honeypot, impossibly fast submissions) before they cost a backend call,
  *   - forwards only allowlisted fields,
  *   - attests the visitor IP (with PUBLIC_INTAKE_PROXY_SECRET) so the backend can rate-limit per
- *     visitor rather than per Vercel egress address,
+ *     visitor rather than per hosting egress address,
  *   - turns backend replies into a small, stable shape for the form.
  *
  * Server-only by usage: only the Route Handlers import it.
@@ -73,17 +74,34 @@ function validIp(value: string | null | undefined) {
   return isIP(candidate) === 0 ? null : candidate;
 }
 
+type IpPlatform = "vercel" | "cloudflare" | null;
+
+/** Hosts whose edge overwrites its own client-IP header, so a visitor cannot forge it. */
+function ipPlatform(): IpPlatform {
+  if (process.env.VERCEL) return "vercel";
+  if (globalThis.navigator?.userAgent === "Cloudflare-Workers") return "cloudflare";
+  return null;
+}
+
 /**
- * The visitor's IP. On Vercel `x-vercel-forwarded-for` is set by the platform and is the
- * authoritative source; the other headers are fallbacks for when it is absent or invalid
- * (e.g. local development). Every candidate must be a real IP. If none is, the header is
- * omitted and the backend falls back to the shared, stricter bucket.
+ * The visitor's IP, attested to the backend with the proxy secret, so it must not be
+ * client-controlled. Only the hosting platform's own header is trusted: `x-vercel-forwarded-for`
+ * on Vercel, `cf-connecting-ip` on Cloudflare Workers. `x-real-ip` / `x-forwarded-for` are
+ * forgeable on any other host and are read only outside production (local development).
+ * If nothing trusted is valid, the header is omitted and the backend falls back to the shared,
+ * stricter bucket.
  */
-export function visitorIp(headers: Headers) {
+export function visitorIp(
+  headers: Headers,
+  env: { platform?: IpPlatform; isProduction?: boolean } = {},
+) {
+  const platform = env.platform === undefined ? ipPlatform() : env.platform;
+  const isProduction = env.isProduction ?? process.env.NODE_ENV === "production";
+  if (platform === "vercel") return validIp(headers.get("x-vercel-forwarded-for")?.split(",")[0]);
+  if (platform === "cloudflare") return validIp(headers.get("cf-connecting-ip"));
+  if (isProduction) return null;
   return (
-    validIp(headers.get("x-vercel-forwarded-for")?.split(",")[0]) ??
-    validIp(headers.get("x-real-ip")) ??
-    validIp(headers.get("x-forwarded-for")?.split(",")[0])
+    validIp(headers.get("x-real-ip")) ?? validIp(headers.get("x-forwarded-for")?.split(",")[0])
   );
 }
 
@@ -102,14 +120,22 @@ function isCrossOrigin(request: Request) {
   }
 }
 
-/** Honeypot filled, timer missing, or the form "completed" faster than a person could. */
-function looksAutomated(body: Record<string, unknown>, now: number) {
+/**
+ * Honeypot filled, timer missing, or the form "completed" faster than a person could.
+ * The fill time is measured by the browser on its own monotonic clock, so a visitor whose
+ * device clock is wrong is never mistaken for a bot (and silently dropped).
+ */
+export function looksAutomated(body: Record<string, unknown>, now: number) {
   const honeypot = body[HONEYPOT_FIELD];
   if (typeof honeypot === "string" && honeypot.trim() !== "") return true;
-  const startedAt = body[STARTED_AT_FIELD];
+  const fillMs = body[FILL_MS_FIELD];
+  if (typeof fillMs === "number" && Number.isFinite(fillMs)) return fillMs < MIN_FILL_MS;
+  // A page loaded before this change still sends a wall-clock start. A negative elapsed
+  // time means a fast device clock, not a bot.
+  const startedAt = body[LEGACY_STARTED_AT_FIELD];
   if (typeof startedAt !== "number" || !Number.isFinite(startedAt)) return true;
   const elapsed = now - startedAt;
-  return elapsed < MIN_FILL_MS;
+  return elapsed >= 0 && elapsed < MIN_FILL_MS;
 }
 
 function filterFieldErrors(kind: IntakeKind, raw: unknown): IntakeErrors | undefined {

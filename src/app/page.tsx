@@ -15,7 +15,7 @@ export const metadata = pageMetadata({
   path: "/",
   title: "UrShop — Launch your online shop in under 5 minutes",
   description:
-    "The simplest way for Bangladeshi shops and creators to sell products online: bKash & Nagad payouts, automated Pathao, Steadfast and RedX delivery, and a clean checkout page.",
+    "The simplest way for Bangladeshi shops and creators to sell products online: bKash payments and cash on delivery, automated Pathao, Steadfast and RedX delivery, and a clean checkout page.",
 });
 
 export default function HomePage() {

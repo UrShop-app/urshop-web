@@ -9,11 +9,11 @@ import { Icon } from "@/components/ui/icon";
 import { legalDocuments } from "@/config/legal";
 import { siteConfig } from "@/config/site";
 import {
+  FILL_MS_FIELD,
   HONEYPOT_FIELD,
   INTAKE_FIELDS,
   INTAKE_LIMITS,
   REPORT_CATEGORIES,
-  STARTED_AT_FIELD,
   validateIntake,
   type IntakeErrors,
   type IntakeField,
@@ -117,8 +117,9 @@ export function IntakeForm({ kind }: { kind: IntakeKind }) {
   const [heldHeight, setHeldHeight] = useState<number | null>(null);
 
   // Set on the client (not during prerender) so it measures how long the visitor took.
+  // performance.now() is monotonic: a wrong device clock cannot skew the fill time.
   useEffect(() => {
-    startedAtRef.current = Date.now();
+    startedAtRef.current = performance.now();
     return () => {
       if (releaseTimerRef.current) clearTimeout(releaseTimerRef.current);
     };
@@ -183,7 +184,7 @@ export function IntakeForm({ kind }: { kind: IntakeKind }) {
         body: JSON.stringify({
           ...Object.fromEntries(fields.map((name) => [name, (values[name] ?? "").trim()])),
           [HONEYPOT_FIELD]: typeof honeypot === "string" ? honeypot : "",
-          [STARTED_AT_FIELD]: startedAtRef.current,
+          [FILL_MS_FIELD]: Math.round(performance.now() - startedAtRef.current),
         }),
       });
       result = (await response.json().catch(() => null)) as IntakeResponse | null;
@@ -211,7 +212,7 @@ export function IntakeForm({ kind }: { kind: IntakeKind }) {
     setValues(EMPTY_VALUES);
     setErrors({});
     setStatus({ state: "idle" });
-    startedAtRef.current = Date.now();
+    startedAtRef.current = performance.now();
   };
 
   const fieldProps = (name: IntakeField, { hasHint = false } = {}) => ({

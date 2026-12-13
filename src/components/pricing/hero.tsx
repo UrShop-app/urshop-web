@@ -17,7 +17,8 @@ export function PricingHero() {
           Simple plans. <span className="cyan-underline px-1">{TRIAL_DAYS} days free.</span>
         </h1>
         <p className="mx-auto max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-          Every plan starts with a {TRIAL_DAYS}-day trial. No payment today.
+          Every plan starts with a {TRIAL_DAYS}-day trial. No payment today. AI credits start with
+          your first payment.
         </p>
       </div>
     </section>

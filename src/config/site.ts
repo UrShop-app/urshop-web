@@ -7,7 +7,7 @@ export const siteConfig = {
    */
   url: "https://urshop.app",
   description:
-    "The simplest way for Bangladeshi shops and creators to sell products online: bKash & Nagad payouts, automated Pathao, Steadfast and RedX delivery, and a clean checkout page.",
+    "The simplest way for Bangladeshi shops and creators to sell products online: bKash payments and cash on delivery, automated Pathao, Steadfast and RedX delivery, and a clean checkout page.",
   supportEmail: "support@urshop.app",
   /** Merchant dashboard (Ecommerce-admin). Log in and sign up happen there, not on this site. */
   adminSignInUrl: "https://admin.urshop.app/sign-in",
